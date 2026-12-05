@@ -1,94 +1,108 @@
-# RUDI – Roboter für Unterstützung, Dialog und Interaktion
+# RUDI – Social Reachy Mini Robot
 
-Erster Prototyp eines freundlichen Healthcare-Begleiters mit Reachy Mini
-(Wireless).
+## Projektbeschreibung
 
-RUDI führt einen kurzen **Daily Check-in** auf Deutsch durch: Begrüßung, Frage
-nach dem Befinden, Erinnerung ans Trinken, Verabschiedung. Dazu macht der
-Roboter kleine Gesten (Antennen, Kopf). Es gibt **keine individuellen
-medizinischen Ratschläge**, nur vorgegebene, neutrale Sätze.
+RUDI ist ein sozialer Roboter auf Basis des Reachy Mini. Er soll durch natürliche Gespräche, empathische Antworten und passende Bewegungen mit Menschen interagieren.
 
-## Voraussetzungen
+Die Entwicklung und Tests erfolgen ausschließlich in der **MuJoCo-Simulation**. Ein physischer Roboter wird nicht verwendet.
 
-- Reachy Mini Wireless, eingeschaltet, im selben WLAN wie der Laptop
-- Windows, VS Code, Python 3.12 (unterstützt: 3.10 bis 3.12)
-- `uv` (Paketmanager), Git, Git LFS
+## Funktionen
 
-## Installation (einmalig)
+- Freies textbasiertes Gespräch auf Deutsch
+- KI-Integration über Ollama (`phi4-mini:latest`)
+- Natürliche und empathische Antworten
+- Steuerung von Kopf und Antennen
+- Situationsabhängige Gesten
 
-In PowerShell im Projektordner:
+**Verfügbare Gesten:** Begrüßung, Freude, Nachdenken, Neugier, Empathie, Zustimmung, Ablehnung und Verabschiedung.
 
-```powershell
-# uv installieren (falls nicht vorhanden), danach Terminal neu öffnen
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+## Technologien
 
-uv python install 3.12 --default
-uv venv reachy_mini_env --python 3.12
-.\reachy_mini_env\Scripts\activate
-uv pip install -r requirements.txt
+- Python 3.14
+- Reachy Mini SDK
+- MuJoCo
+- Ollama und Phi-4 Mini
+- Visual Studio Code
+
+## Projektstruktur
+
+```text
+SCED_Reachy/
+├── main.py                 # Programmstart
+├── dialogue.py             # Gesprächssteuerung
+├── llm_client.py           # KI-Verbindung
+├── reachy_controller.py   # Roboterbewegungen
+├── reachy_sim/             # Virtuelle Umgebung
+└── README.md               # Dokumentation
 ```
 
-Die Version in `requirements.txt` muss zur Version auf dem Roboter passen
-(aktuell 1.10.0). Bei einer Warnung "SDK and daemon versions do not match" beim
-Start müssen beide angeglichen werden.
+## Installation und Start
 
-## Roboter vorbereiten (vor jedem Start)
+### 1. Repository herunterladen
 
-1. Reachy Mini einschalten und warten, bis er hochgefahren ist.
-2. In der Desktop-App auf **aktiv** stellen (im Standby bewegt er sich nicht).
-3. Laptop im selben WLAN, Roboter frei und stabil hinstellen.
-4. Prüfen: `http://reachy-mini.local:8000/docs` öffnet sich im Browser.
-
-## Starten
-
-Umgebung aktivieren (in jedem neuen Terminal):
+GitHub-Repository: [SCED_Reachy](https://github.com/JasminPfleger/SCED_Reachy)
 
 ```powershell
-.\reachy_mini_env\Scripts\activate
+git clone https://github.com/JasminPfleger/SCED_Reachy.git
+cd SCED_Reachy
+code .
 ```
+
+### 2. Python-Umgebung einrichten
 
 ```powershell
-python main.py          # mit Roboter
-python main.py --mock   # ohne Roboter: Gesten werden nur als Text angezeigt
+py -3.14 -m venv reachy_sim
+.\reachy_sim\Scripts\Activate.ps1
+pip install reachy_mini mujoco
 ```
 
-## Dateien
+### 3. Ollama einrichten
 
-| Datei                       | Aufgabe                                            |
-| --------------------------- | -------------------------------------------------- |
-| `main.py`                   | Startpunkt, wählt Roboter oder Mock                |
-| `dialogue.py`               | Dialog und Ja/Nein-Erkennung, kennt keinen Roboter |
-| `reachy_controller.py`      | Verbindung zum Roboter, Gesten, Mock-Version       |
-| `hello.py`, `robot_test.py` | Verbindungstests                                   |
-| `explore.py`                | Einzeltests: `move`, `audio`, `mic`, `camera`      |
+Ollama installieren und das Sprachmodell herunterladen:
 
-## Bekannte Einschränkungen
+```powershell
+ollama pull phi4-mini:latest
+```
 
-- **Eingabe nur per Terminal**, Ausgabe als Text. Sprachausgabe und
-  Spracherkennung sind nicht eingebaut.
-- **Audio und Kamera** funktionierten bei unserem Windows-Laptop nicht
-  (GStreamer-Fehler, kein Ton, kein Kamerabild). Die Doku nennt für entfernte
-  Rechner derzeit nur Linux als voll unterstützt. Das Mikrofon lieferte ein
-  Signal, vermutlich vom Laptop und nicht vom Roboter.
-- Die Meldungen "No Reachy Mini Audio ... found" und "Failed loading NDI SDK"
-  beim Start sind bekannt und haben die Bewegung nicht verhindert.
-- Bei "Ja" hebt sich der Kopf (kein echtes Nicken).
-- Nicht getestet am Roboter: Geste bei "Nein" und der Abbruch nach dreimal
-  unklarer Antwort.
+### 4. RUDI starten
 
-## Fehlersuche
+**Terminal 1 – MuJoCo-Simulator:**
 
-| Problem                             | Prüfen                                                                                        |
-| ----------------------------------- | --------------------------------------------------------------------------------------------- |
-| Verbindung schlägt fehl             | Roboter an? Selbes WLAN? Uni-WLANs trennen Geräte oft, dann privates WLAN oder Hotspot testen |
-| Skript läuft, nichts bewegt sich    | Roboter im Standby, in der Desktop-App auf aktiv stellen                                      |
-| Warnung zu SDK/Daemon-Version       | Versionen angleichen (`uv pip list`, Desktop-App)                                             |
-| `reachy_mini` nicht gefunden        | Virtuelle Umgebung aktivieren (`(reachy_mini_env)` vor der Zeile)                             |
-| Skript-Ausführung gesperrt          | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`                                         |
-| Kamera/Mikrofon/Audio ohne Funktion | Siehe Einschränkungen                                                                         |
+```powershell
+.\reachy_sim\Scripts\Activate.ps1
+reachy-mini-daemon --sim
+```
 
-## Nächste Schritte
+**Terminal 2 – RUDI:**
 
-- Automatische Tests für die Dialoglogik und manuelle Roboter-Checkliste
-- Optional: Skript direkt auf dem Roboter ausführen (Audio und Kamera testen)
-- Spätere Erweiterungen: Tic-Tac-Toe mit CNN
+```powershell
+.\reachy_sim\Scripts\Activate.ps1
+python main.py
+```
+
+Ollama und der Simulator müssen während des Gesprächs laufen.
+
+### 5. Beenden
+
+In beiden Terminals `Strg + C` drücken.
+
+## Mock-Modus
+
+Zum Testen ohne Simulator:
+
+```powershell
+python main.py --mock
+```
+
+Dabei werden die Gesten nur im Terminal ausgegeben.
+
+## Hinweis
+
+RUDI wird aktuell ausschließlich lokal in der MuJoCo-Simulation betrieben. Es besteht keine Verbindung zu einem physischen Reachy Mini.
+
+## Zukünftige Erweiterungen
+
+- Sprachsteuerung über Mikrofon
+- Sprachausgabe über Lautsprecher
+- Verbesserung der Gesprächsqualität
+- Erweiterung der Gesten und Interaktionen
